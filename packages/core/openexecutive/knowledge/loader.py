@@ -44,13 +44,20 @@ def chunk_text(text: str, chunk_size: int = 512, overlap: int = 50) -> list[str]
 def extract_text_from_pdf(path: Path) -> str:
     from pypdf import PdfReader
 
-    reader = PdfReader(str(path))
-    pages = []
-    for page in reader.pages:
-        text = page.extract_text()
-        if text:
-            pages.append(text.strip())
-    return "\n\n".join(pages)
+    # Untrusted uploads can be malformed, encrypted, or use stream filters that
+    # pypdf 7 rejects (abbreviated names such as /Fl and /A85). Treat those as
+    # "no extractable text" so document upload, viewing, and intake stay up.
+    try:
+        reader = PdfReader(str(path))
+        pages = []
+        for page in reader.pages:
+            text = page.extract_text()
+            if text:
+                pages.append(text.strip())
+        return "\n\n".join(pages)
+    except Exception:
+        logger.exception("Failed to extract text from PDF: %s", path)
+        return ""
 
 
 def extract_text_from_docx(path: Path) -> str:
