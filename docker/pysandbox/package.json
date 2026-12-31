@@ -5,5 +5,8 @@
   "dependencies": {
     "deno": "2.9.6",
     "pyodide": "314.0.7"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
